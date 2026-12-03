@@ -16,7 +16,7 @@ sensor readings, voice messages and the AI apps' sign-ins.
 ## What you need
 
 - A **Cloudflare account** (free plan is enough): https://dash.cloudflare.com/sign-up
-- A **GitHub account**. The button copies this repository to it, and people sign in to the relay with GitHub.
+- A **GitHub account** (or GitLab). The button copies this repository to it, and people sign in to the relay with GitHub.
 - A computer with **Chrome or Edge** and a USB cable, to set up the device
 
 ## 1. Find your relay's URL
@@ -61,11 +61,25 @@ Press the button:
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/ytsuboi/mcp-gadget/tree/main/relay)
 
-Sign in to Cloudflare and connect your GitHub account when asked. On the setup page:
+You don't need to fork this repository; the button makes its own copy. Sign in to Cloudflare, and you get the
+**Set up your application** page:
 
-- **Git repository**: the button makes a copy of this repository in your GitHub account. Any name is fine.
-- **Worker name**: keep `relay` (or the name you used in step 1).
-- **Secrets**:
+- **Git account**: press **New GitHub connection** (or GitLab). GitHub asks you to authorize and install
+  **Cloudflare Workers and Pages**, Cloudflare's GitHub App. It needs this to create the copy of this repository in your
+  account and to redeploy when the copy changes. This is separate from the OAuth app of step 2.
+  - Install it on your personal account.
+  - **All repositories** (the default) gives Cloudflare read and write access to all your repositories, private ones
+    included. **Only select repositories** limits it to the ones you pick. Only select is enough: in our test, with one
+    repository picked, the button still created the new copy and deployed it.
+  - The first time, after installing the app you may land on a different Cloudflare page ("Select a repository").
+    Don't continue there; go back and press the Deploy button again. Your entries are gone, so fill them in again.
+  - You can remove the app later: GitHub → Settings → Applications → Installed GitHub Apps.
+  - If you'd rather not connect GitHub to Cloudflare, deploy from your computer instead (see *Option* below).
+- **Create private Git repository**: your choice. The copy works either way. The secrets below are kept by Cloudflare
+  (in the Worker's settings), not written to the repository, so a public copy does not reveal them.
+- **Project name**: the Worker's name. Keep `relay` (or the name you used in step 1).
+- **KV namespace**: keep **Create new**; any name is fine.
+- **Secrets** (shown as dots while you type):
 
   | Name | Value |
   |---|---|
@@ -73,7 +87,7 @@ Sign in to Cloudflare and connect your GitHub account when asked. On the setup p
   | `GITHUB_CLIENT_SECRET` | the client secret |
   | `ALLOWED_USERS` | your GitHub user name. Separate several with commas. `*` lets **anyone with a GitHub account** use your relay (and your free-plan quota). |
 
-Press **Create and deploy**. Cloudflare builds the relay and creates its storage (KV and Durable Objects); there is nothing
+Press **Deploy**. Cloudflare builds the relay and creates its storage (KV and Durable Objects); there is nothing
 else to create. When it finishes, the dashboard shows the Worker's URL. If it differs from step 1, change the OAuth app's
 Homepage URL and redirect URI to match.
 
@@ -108,18 +122,20 @@ or the GitHub secrets there; the change takes effect at once and is kept across 
 
 ## Updating
 
-Your copy of the repository does not follow this one by itself. Cloudflare redeploys your relay whenever its production
-branch changes, so bring the new version into your copy and push it, for example with git:
+Your copy of the repository does not follow this one by itself, and a plain `git pull` from here does not fit it
+(the copy holds only the `relay/` folder). Run the update script that comes with the copy; it needs git, curl and tar
+(macOS, Linux, or Git Bash / WSL on Windows):
 
 ```sh
 git clone https://github.com/<you>/<your copy>.git
 cd <your copy>
-git pull https://github.com/ytsuboi/mcp-gadget.git main
-git push
+sh scripts/update-from-upstream.sh
+git commit -m "Update from mcp-gadget" && git push
 ```
 
-Your data and secrets are kept. A new firmware comes with the repository; flash it from `<relay>/flasher/`
-(Install firmware), and the settings on the device are kept.
+The script replaces the files with the latest `relay/` of this repository and keeps your Worker's name and KV namespace id.
+When you push, Cloudflare redeploys your relay. Your data and secrets are kept. A new firmware comes with the update;
+flash it from `<relay>/flasher/` (Install firmware), and the settings on the device are kept.
 
 ## Option: deploy from your computer
 
@@ -237,11 +253,25 @@ relay が GitHub に求める権限は公開プロフィールだけです（sco
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/ytsuboi/mcp-gadget/tree/main/relay)
 
-聞かれたら Cloudflare にログインし、GitHub のアカウントをつなぎます。設定の画面では:
+このリポジトリをフォークする必要はありません。ボタンが自分で写しを作ります。Cloudflare にログインすると、
+**Set up your application** の画面になります。
 
-- **Git のリポジトリ**: ボタンは、このリポジトリの写しを自分の GitHub に作ります。名前は何でもかまいません。
-- **Worker の名前**: `relay` のまま（または手順1で使った名前）。
-- **Secrets**:
+- **Git account**: **New GitHub connection**（か GitLab）を押します。GitHub で、Cloudflare の GitHub App である
+  **Cloudflare Workers and Pages** の許可とインストールを求められます。これは、このリポジトリの写しを自分のアカウントに作り、
+  写しが変わったときにデプロイし直すために要ります。手順2の OAuth アプリとは別物です。
+  - インストール先は、自分の個人アカウントを選びます。
+  - **All repositories**（最初に選ばれています）にすると、Cloudflare は非公開のものを含むすべてのリポジトリを読み書きできます。
+    **Only select repositories** にすると、選んだものだけに絞れます。Only select で足ります。
+    試したところ、リポジトリを1つ選んだだけでも、ボタンは新しい写しを作ってデプロイできました。
+  - 初めてのときは、App を入れた後に Cloudflare の別の画面（「Select a repository」）に戻されることがあります。
+    そこでは進めず、もう一度 Deploy ボタンを押してください。入力は消えているので、入れ直します。
+  - あとで外せます: GitHub → Settings → Applications → Installed GitHub Apps。
+  - GitHub と Cloudflare をつなぎたくなければ、手元のパソコンからデプロイしてください（下の「別の方法」）。
+- **Create private Git repository**: どちらでもかまいません。写しはどちらでも動きます。下の secret は Cloudflare
+  （Worker の設定）に保存され、リポジトリには書かれないので、写しが public でも漏れません。
+- **Project name**: Worker の名前です。`relay` のまま（または手順1で使った名前）。
+- **KV namespace**: **Create new** のまま。名前は何でもかまいません。
+- **Secrets**（入力中は伏せ字で表示されます）:
 
   | 名前 | 入れるもの |
   |---|---|
@@ -249,7 +279,7 @@ relay が GitHub に求める権限は公開プロフィールだけです（sco
   | `GITHUB_CLIENT_SECRET` | client secret |
   | `ALLOWED_USERS` | 自分の GitHub のユーザー名。複数ならカンマで区切る。`*` にすると、**GitHub のアカウントがあれば誰でも**使えます（自分の無料プランの枠も使われます） |
 
-**Create and deploy** を押します。Cloudflare が relay をビルドし、保存先（KV と Durable Object）も作ります。ほかに作るものはありません。
+**Deploy** を押します。Cloudflare が relay をビルドし、保存先（KV と Durable Object）も作ります。ほかに作るものはありません。
 終わると、ダッシュボードに Worker の URL が出ます。手順1と違っていたら、OAuth アプリの Homepage URL と Redirect URI をそれに合わせてください。
 
 ### 4. relay を確かめる
@@ -281,17 +311,20 @@ GitHub の secret を変えられます。変更はすぐに効き、デプロ�
 
 ### 更新する
 
-自分の GitHub の写しは、このリポジトリの更新を自動では取り込みません。Cloudflare は写しの本番のブランチが変わるたびにデプロイし直すので、
-新しい版を写しに取り込んで push してください。git なら次のようにします。
+自分の GitHub の写しは、このリポジトリの更新を自動では取り込みません。写しには `relay/` の中身だけが入っているので、
+ここから `git pull` しても形が合いません。写しに入っている更新のスクリプトを使ってください。git、curl、tar が要ります
+（macOS、Linux、Windows なら Git Bash か WSL）。
 
 ```sh
 git clone https://github.com/<自分>/<写しの名前>.git
 cd <写しの名前>
-git pull https://github.com/ytsuboi/mcp-gadget.git main
-git push
+sh scripts/update-from-upstream.sh
+git commit -m "Update from mcp-gadget" && git push
 ```
 
-データと secret はそのまま残ります。新しいファームはリポジトリに入ってくるので、`<relay>/flasher/` の「ファームを書き込む」で書き込みます。デバイスの設定は残ります。
+スクリプトは、ファイルをこのリポジトリの最新の `relay/` で置き換えます。Worker の名前と KV の id はそのまま残します。
+push すると、Cloudflare が relay をデプロイし直します。データと secret はそのまま残ります。新しいファームも一緒に入ってくるので、
+`<relay>/flasher/` の「ファームを書き込む」で書き込みます。デバイスの設定は残ります。
 
 ### 別の方法: 手元のパソコンからデプロイする
 

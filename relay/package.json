@@ -21,7 +21,7 @@
   "cloudflare": {
     "bindings": {
       "GITHUB_CLIENT_ID": {
-        "description": "Client ID of your GitHub OAuth app (GitHub → Settings → Developer settings → OAuth Apps). Its **Redirect URI** must be `https://<this Worker's URL>/callback`. See [SELF-HOSTING.md](https://github.com/ytsuboi/mcp-gadget/blob/main/SELF-HOSTING.md)."
+        "description": "Client ID of your GitHub OAuth app (GitHub → Settings → Developer settings → OAuth Apps). Its **Redirect URI** must be this Worker's URL followed by `/callback`, for example `https://relay.example.workers.dev/callback`. See [SELF-HOSTING.md](https://github.com/ytsuboi/mcp-gadget/blob/main/SELF-HOSTING.md)."
       },
       "GITHUB_CLIENT_SECRET": {
         "description": "A client secret of the same GitHub OAuth app (**Generate a new client secret**)."
