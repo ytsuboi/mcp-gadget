@@ -112,6 +112,21 @@ const apiHandler = {
   },
 };
 
+/** お試しの relay。ここだけ案内ページを検索エンジンに載せる（入口のファイルから export すると workerd が起動しないので export しない） */
+const TRIAL_HOST = "relay.mcp-gadget.workers.dev";
+
+/**
+ * 検索エンジン向け。お試しの relay は案内ページ（/ と写真）だけを許し、ログインや Flasher、API は断る。
+ * 自分で立てた relay は個人のものなので、全部断る（ボタンで作った写しもそのまま断る側になる）
+ */
+function robotsTxt(host: string): Response {
+  const body =
+    host === TRIAL_HOST
+      ? "User-agent: *\nAllow: /$\nAllow: /images/\nDisallow: /\n"
+      : "User-agent: *\nDisallow: /\n";
+  return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+}
+
 /** OAuth の外のリクエスト: デバイス、アップロード、ログイン */
 const defaultHandler = {
   async fetch(req: Request, env: Env): Promise<Response> {
@@ -141,6 +156,8 @@ const defaultHandler = {
       if (!audio) return errorJson(404, "not_found");
       return new Response(audio, { headers: { "Content-Type": "audio/wav", "Cache-Control": "no-store" } });
     }
+
+    if (url.pathname === "/robots.txt") return robotsTxt(url.host);
 
     if (url.pathname === "/authorize") return handleAuthorize(req, env);
     if (url.pathname === "/callback") return isFlasherCallback(req) ? flasherCallback(req, env) : handleCallback(req, env);

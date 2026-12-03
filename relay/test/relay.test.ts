@@ -734,3 +734,12 @@ describe("revocation and account deletion", () => {
     expect(res.status).toBe(401);
   });
 });
+
+describe("robots.txt", () => {
+  it("lets search engines see only the trial relay's guide page", async () => {
+    const trial = await exports.default.fetch("https://relay.mcp-gadget.workers.dev/robots.txt");
+    expect(await trial.text()).toBe("User-agent: *\nAllow: /$\nAllow: /images/\nDisallow: /\n");
+    const own = await exports.default.fetch("https://relay.example.workers.dev/robots.txt");
+    expect(await own.text()).toBe("User-agent: *\nDisallow: /\n");
+  });
+});
