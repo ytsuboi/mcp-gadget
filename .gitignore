@@ -1,0 +1,11 @@
+node_modules/
+.wrangler/
+.dev.vars
+.DS_Store
+relay/fonts/
+relay/.cache/
+.venv/
+__pycache__/
+*.egg-info/
+tools/simulator/out/
+tools/uirender/render

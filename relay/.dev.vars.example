@@ -1,0 +1,13 @@
+# relay の secret。Deploy to Cloudflare ボタンは、ここの項目をデプロイのときに聞く（説明は package.json の cloudflare.bindings）。
+# 手元の wrangler dev では、cp .dev.vars.example .dev.vars して値を入れる
+#
+# GitHub OAuth アプリ（ログイン用）。コールバック URL は <relay の URL>/callback（手元なら http://localhost:8787/callback）
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
+# ログインできる GitHub のユーザー名（カンマ区切り）。「*」なら GitHub のアカウントがあれば誰でも
+ALLOWED_USERS=
+#
+# 開発用の仮認証（手元だけ。本番には決して設定しない）: /api と /mcp に Authorization: Bearer <DEV_API_KEY> を付けると、
+# ユーザー DEV_USER_ID として扱う。使うときは行頭の # を外す
+# DEV_USER_ID=dev
+# DEV_API_KEY=change-me

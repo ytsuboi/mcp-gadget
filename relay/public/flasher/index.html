@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MCP gadget Web Flasher</title>
+  <!-- ESP Web Tools 10.4.0（Apache-2.0）。flasher-hooks.js がこの版の作りに依存するので固定して relay から配る -->
+  <script type="module" src="vendor/esp-web-tools-10.4.0/install-button.js"></script>
+  <style>
+    :root { --ink: #111; --muted: #555; --line: #ccc; --bg: #fff; --warn: #a40; --ok: #070; }
+    body { font-family: system-ui, sans-serif; color: var(--ink); background: var(--bg); max-width: 40rem; margin: 1.5rem auto 3rem; padding: 0 1rem; line-height: 1.6; }
+    header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+    h1 { font-size: 1.5rem; margin: 0; }
+    h2 { font-size: 1.2rem; margin: 0 0 0.2rem; }
+    .en { color: var(--muted); font-size: 0.9em; }
+    section { border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.2rem; margin: 1.2rem 0; }
+    label { display: block; margin: 0.35rem 0; }
+    input[type=text], input[type=password], select { font: inherit; padding: 0.3rem 0.4rem; width: 100%; box-sizing: border-box; }
+    button { font: inherit; padding: 0.45rem 1.1rem; cursor: pointer; }
+    .account { font-size: 0.9em; }
+    .account button { font-size: 0.85em; padding: 0.2rem 0.6rem; }
+    .sub { margin-left: 1.6rem; }
+    .note { color: var(--muted); font-size: 0.9em; }
+    .warn { color: var(--warn); }
+    .ok { color: var(--ok); }
+    #log { white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 0.85em; background: #f4f4f4; padding: 0.6rem; margin-top: 0.8rem; }
+    #log:empty { display: none; }
+    [hidden] { display: none !important; }
+    code { font-size: 0.85em; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>MCP gadget Web Flasher</h1>
+    <div class="account">
+      <span id="signedIn" hidden><strong id="login"></strong> でログイン中 <button type="button" id="logout">ログアウト</button></span>
+    </div>
+  </header>
+  <p class="note">Seeed の reTerminal を USB でつないで使います。パソコンの Chrome か Edge で開いてください。<br>
+    <span class="en">Connect a Seeed reTerminal over USB. Use Chrome or Edge on a computer.</span></p>
+  <p id="unsupported" class="warn" hidden>このブラウザは Web Serial に対応していません。 / This browser has no Web Serial.</p>
+
+  <section>
+    <h2>デバイス <span class="en">Device</span></h2>
+    <label><input type="radio" name="board" value="sticky" checked> reTerminal Sticky</label>
+    <label><input type="radio" name="board" value="e1002"> reTerminal E1002 <span class="note">（6色 / 6 colors）</span></label>
+    <p class="note" id="e100xNote" hidden>E1002 にはタッチがないので、Wi-Fi はここで設定します。最後の画像に戻すのは左の白いボタン、伝言は緑のボタンを押している間です。<br>
+      <span class="en">The E1002 has no touch screen, so set the Wi-Fi here. The left white button shows the last image; hold the green button to leave a voice message.</span></p>
+  </section>
+
+  <section>
+    <h2>ファームを書き込む <span class="en">Install firmware</span></h2>
+    <p class="note">初めて使うときと、ファームを新しくするときに。書き込んだら、下の「設定を送る」へ進んでください。<br>
+      <span class="en">For a new device or a firmware update. Then go on to "Send settings" below.</span></p>
+    <label><input type="radio" name="fw" value="builtin" checked> このページのファーム <span id="fwVersion"></span> <span class="en">This page's build</span></label>
+    <label><input type="radio" name="fw" value="local"> 手元でビルドしたもの <span class="en">Your own build</span></label>
+    <div id="localBox" class="sub" hidden>
+      <label><input type="file" id="localFile" accept=".bin"></label>
+      <label><select id="localKind">
+        <option value="app">アプリだけ（build/mcp-gadget.bin、E1002 は build-e1002/ の中。0x10000 に書き、ブートローダーとパーティション表はこのページのもの）</option>
+        <option value="merged">まとめたもの（idf.py merge-bin の出力。0x0 に書く）</option>
+      </select></label>
+    </div>
+    <p class="note">初めて書き込むと、Seeed の工場出荷のファームは消えます。戻したいときは先にバックアップしてください:
+      <code>python -m esptool --chip esp32s3 -p PORT read-flash 0 ALL <span id="backupName">sticky</span>-factory.bin</code><br>
+      消去するかを聞かれたら、初めて書き込むときは「消去する」、このファームを新しくするときは「消去しない」（Wi-Fi やトークンの設定が残ります）。<br>
+      書き込みには約3分かかります。その間このタブを前に出しておいてください。<br>
+      <span class="en">The first install replaces Seeed's factory firmware; back it up first if you want it back. When asked, erase on the first install; don't erase when updating, so Wi-Fi and the token stay. It takes about 3 minutes; keep this tab in front.</span></p>
+    <esp-web-install-button id="install">
+      <button slot="activate" type="button">書き込む / Install</button>
+      <span slot="unsupported" class="warn">このブラウザでは書き込めません / This browser can't install.</span>
+      <span slot="not-allowed" class="warn">https か localhost で開いてください / Open this page over https.</span>
+    </esp-web-install-button>
+  </section>
+
+  <section>
+    <h2>設定を送る <span class="en">Send settings</span></h2>
+    <p class="note">書き込んだ後と、Wi-Fi や relay を変えるときに。書き込みのダイアログは閉じてから押してください。<br>
+      <span class="en">After installing, or to change Wi-Fi or the relay. Close the install dialog first.</span></p>
+
+    <label><input type="checkbox" id="useRelay" checked> この relay（<span id="relayHost"></span>）につなぐ <span class="en">Connect to this relay</span></label>
+    <p class="note sub" id="relayKeep" hidden>relay の設定は送りません。デバイスは今つないでいる relay のままで、Wi-Fi だけを変えます。<br>
+      <span class="en">The relay setting isn't sent; the device keeps its current relay and only the Wi-Fi changes.</span></p>
+    <div id="relayBox" class="sub">
+      <p class="note">ほかの relay（自分で立てたものなど）につなぐときは、その relay の Flasher（https://その relay/flasher/）を開いてください。<br>
+        <span class="en">To use another relay, open that relay's own Flasher (https://&lt;relay&gt;/flasher/).</span></p>
+      <div id="signedOut" hidden>
+        <p class="note">トークンを発行するため、GitHub でログインします（公開プロフィールだけを読みます）。<br>
+          <span class="en">Sign in with GitHub to issue the device's token (public profile only).</span></p>
+        <a href="/flasher/login"><button type="button">GitHub でログイン / Sign in with GitHub</button></a>
+      </div>
+      <div id="deviceBox" hidden>
+        <label>デバイス <span class="en">Device</span>
+          <select id="device"><option value="new">新しいデバイスとして登録する / Register a new device</option></select>
+        </label>
+        <label id="nameBox">名前 <span class="en">Name</span><input type="text" id="name" maxlength="40" value="Sticky"></label>
+        <p class="note">登録済みのデバイスを選ぶと、トークンを発行し直します（古いトークンは使えなくなります）。<br>
+          <span class="en">Picking a registered device issues it a new token; the old one stops working.</span></p>
+        <p id="deleteBox" hidden><button type="button" id="deleteDevice">このデバイスを relay から消す / Remove this device from the relay</button></p>
+      </div>
+    </div>
+
+    <label>Wi-Fi のネットワーク名 <span class="en">Wi-Fi network name (SSID)</span><input type="text" id="ssid" maxlength="32" autocomplete="off"></label>
+    <label>パスワード <span class="en">Password</span><input type="password" id="pass" maxlength="64" autocomplete="off"></label>
+    <p class="note" id="wifiOptional">空のままでもかまいません。その場合は、設定を送った後に Sticky の画面を左にスワイプし、「Wi-Fi」で周りのネットワークから選んでください（2.4GHz のみ）。<br>
+      <span class="en">You can leave it empty and pick a network on the Sticky afterwards: swipe left, then Wi-Fi (2.4 GHz only).</span></p>
+    <p class="note" id="wifiRequired" hidden>2.4GHz のネットワークを入れてください。 <span class="en">Enter a 2.4 GHz network.</span></p>
+
+    <label class="note"><input type="checkbox" id="allPorts"> すべてのシリアルポートを出す <span class="en">Show all serial ports</span></label>
+    <button type="button" id="send">設定を送る / Send settings</button>
+    <div id="log"></div>
+  </section>
+
+  <p>デバイスの準備ができたら、<a href="/">AI につなぐ方法</a>へ。 <span class="en">Then <a href="/">connect your AI</a>.</span></p>
+  <p class="note">このページは <a href="https://github.com/Seeed-Projects/seeedstudio-muse-gadget-sdk">Seeed 版の Muse Gadget SDK</a> の Web Flasher（Apache-2.0）と
+    <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a>（Apache-2.0）を使っています。</p>
+
+  <script type="module">
+    import { installFlasherHooks } from "./flasher-hooks.js";
+    import { sendSettings, wifiCommand } from "./sticky-serial.js";
+
+    // ボードごとの違い。usb はポートの一覧に出す USB シリアル（Sticky は Seeed 版の boards.json と同じ、
+    // E1002 は 2026-12-01 に実機で確かめた CH340。E1001 は実機で確かめていないので出さない）。違うボードのファームを書かないよう、ほかのポートは出さない
+    const BOARDS = {
+      sticky: { name: "Sticky", usb: ["1a86:55d3"], touch: true },
+      e1002: { name: "E1002", usb: ["1a86:7523"], touch: false },
+    };
+    const $ = (id) => document.getElementById(id);
+    const log = (text, cls) => {
+      const line = document.createElement("div");
+      line.textContent = text;
+      if (cls) line.className = cls;
+      $("log").append(line);
+    };
+
+    let me = null;
+    let builtin = null; // このページのファームのマニフェスト（選んだボードのもの）
+    let issued = null; // 発行したトークン（送り直すときは同じものを使う）: { key, device_id, token }
+    let localUrls = [];
+
+    const fw = () => document.querySelector("input[name=fw]:checked").value;
+    const boardId = () => document.querySelector("input[name=board]:checked").value;
+    const board = () => BOARDS[boardId()];
+    const fwDir = () => `firmware/${boardId()}/`;
+    $("relayHost").textContent = location.host;
+    if (!("serial" in navigator)) $("unsupported").hidden = false;
+
+    async function api(path, { method = "GET", body } = {}) {
+      const res = await fetch(`/flasher/api/${path}`, {
+        method,
+        credentials: "same-origin",
+        headers: method === "POST" ? { "Content-Type": "application/json", "X-MGD-Flasher": "1" } : {},
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+      if (res.status === 204) return null;
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw Object.assign(new Error(data.message || data.error || `HTTP ${res.status}`), { status: res.status });
+      return data;
+    }
+
+    function layout() {
+      const relay = $("useRelay").checked;
+      $("relayBox").hidden = !relay;
+      $("relayKeep").hidden = relay;
+      $("signedOut").hidden = !!me;
+      $("deviceBox").hidden = !me;
+      $("nameBox").hidden = $("device").value !== "new";
+      $("deleteBox").hidden = $("device").value === "new";
+      // relay につながないなら、送るのは Wi-Fi だけなので必須。タッチのないボードは画面で選べないので必須
+      const wifiNeeded = !relay || !board().touch;
+      $("wifiOptional").hidden = wifiNeeded;
+      $("wifiRequired").hidden = !wifiNeeded || !relay;
+      $("localBox").hidden = fw() !== "local";
+      $("e100xNote").hidden = board().touch;
+      $("backupName").textContent = boardId();
+    }
+
+    async function loadMe() {
+      try {
+        me = await api("me");
+      } catch (e) {
+        if (e.status !== 401) log(`relay に届きません / Couldn't reach the relay: ${e.message}`, "warn");
+        layout();
+        return;
+      }
+      $("login").textContent = me.login;
+      $("signedIn").hidden = false;
+      const { devices } = await api("devices");
+      for (const d of devices) {
+        const o = document.createElement("option");
+        o.value = d.device_id;
+        o.textContent = `${d.name}（${d.device_id}）`;
+        $("device").append(o);
+      }
+      layout();
+    }
+
+    async function loadBuiltin() {
+      const id = boardId();
+      const m = await fetch(`${fwDir()}manifest.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      if (id !== boardId()) return; // 読む間にボードが変わった
+      builtin = m;
+      $("fwVersion").textContent = builtin ? `（${builtin.version}）` : "（なし / none）";
+      document.querySelector("input[name=fw][value=builtin]").disabled = !builtin;
+      document.querySelector(`input[name=fw][value=${builtin ? "builtin" : "local"}]`).checked = true;
+      layout();
+      setManifest();
+    }
+
+    /** 書き込むものを ESP Web Tools に渡す。手元の bin は Blob の URL でマニフェストを作る */
+    function setManifest() {
+      for (const u of localUrls) URL.revokeObjectURL(u);
+      localUrls = [];
+      const button = $("install");
+      if (fw() === "builtin") {
+        if (builtin) button.setAttribute("manifest", `${fwDir()}manifest.json`);
+        else button.removeAttribute("manifest");
+        return;
+      }
+      const file = $("localFile").files[0];
+      if (!file) return button.removeAttribute("manifest");
+      const bin = URL.createObjectURL(file);
+      localUrls.push(bin);
+      const here = new URL(fwDir(), location.href); // ブートローダーとパーティション表は選んだボードのもの
+      const parts =
+        $("localKind").value === "merged"
+          ? [{ path: bin, offset: 0 }]
+          : [
+              { path: new URL("bootloader.bin", here).href, offset: 0x0 },
+              { path: new URL("partition-table.bin", here).href, offset: 0x8000 },
+              { path: bin, offset: 0x10000 },
+            ];
+      const manifest = {
+        name: "MCP gadget (your build)",
+        version: file.name,
+        new_install_prompt_erase: true,
+        new_install_improv_wait_time: 0,
+        builds: [{ chipFamily: "ESP32-S3", parts }],
+      };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/json" }));
+      localUrls.push(url);
+      button.setAttribute("manifest", url);
+    }
+
+    installFlasherHooks({
+      getSelection: () => ({
+        usb: $("allPorts").checked ? null : board().usb,
+        minFlashBytes: fw() === "builtin" ? builtin?.min_flash_bytes ?? 0 : 0,
+      }),
+    });
+
+    /** 送るトークン。選んだデバイスが変わっていなければ、前に発行したものを使う */
+    async function token() {
+      const id = $("device").value;
+      const key = id === "new" ? `new:${$("name").value.trim()}` : id;
+      if (issued?.key === key) return issued;
+      const r =
+        id === "new"
+          ? await api("tokens", { method: "POST", body: { name: $("name").value.trim() } })
+          : await api(`devices/${encodeURIComponent(id)}/token`, { method: "POST" });
+      issued = { key: r.device_id, device_id: r.device_id, token: r.token };
+      if (id === "new") {
+        // 送り直すときは、登録したデバイスとして扱う
+        const o = document.createElement("option");
+        o.value = r.device_id;
+        o.textContent = `${r.name}（${r.device_id}）`;
+        $("device").append(o);
+        $("device").value = r.device_id;
+        layout();
+      }
+      log(`トークンを発行しました（${r.name}、${r.device_id}） / Issued a token`);
+      return issued;
+    }
+
+    $("send").addEventListener("click", async () => {
+      $("send").disabled = true;
+      $("log").textContent = "";
+      try {
+        const relay = $("useRelay").checked;
+        const ssid = $("ssid").value, pass = $("pass").value;
+        if (relay && !me) throw new Error("先に GitHub でログインしてください。 / Sign in with GitHub first.");
+        if (!relay && !ssid) throw new Error("Wi-Fi のネットワーク名を入れてください。 / Enter the Wi-Fi network name.");
+        if (relay && $("device").value === "new" && !$("name").value.trim()) throw new Error("名前を入れてください。 / Enter a name.");
+        if (!board().touch && !ssid) throw new Error(`${board().name} は画面で Wi-Fi を選べないので、ネットワーク名を入れてください。 / Enter the Wi-Fi network: the ${board().name} can't pick one on its screen.`);
+        const commands = [];
+        if (ssid) commands.push(wifiCommand(ssid, pass)); // 先に確かめる（トークンを無駄に発行しない）
+        // フィルターは flasher-hooks.js が足す（選んだボードの USB だけ出す）
+        const port = await navigator.serial.requestPort();
+        if (relay) {
+          const t = await token();
+          commands.unshift({ name: "relay", line: `>relay=${me.relay}` }, { name: "gadget_token", line: `>gadget_token=${t.token}` });
+        }
+        const label = { relay: "relay の URL", gadget_token: "トークン", wifi: "Wi-Fi" };
+        await sendSettings(port, commands, { onStep: (name) => log(`${label[name]} を送っています… / Sending ${name}…`) });
+        if (relay) {
+          log(
+            `完了しました。${board().name} は再起動して ${location.host} につなぎます。READY と出ればつながっています。` +
+              (ssid ? "" : "「NO WI-FI」と出たら、画面を左にスワイプし「Wi-Fi」でネットワークを選んでください。") +
+              " / Done. 次は AI につなぎます: " + location.origin + "/",
+            "ok",
+          );
+        } else {
+          log(`完了しました。${board().name} は再起動して、この Wi-Fi につなぎます。 / Done.`, "ok");
+        }
+        issued = null;
+      } catch (e) {
+        if (e.name === "NotFoundError") log("ポートが選ばれませんでした。 / No port was picked.", "warn");
+        else log(e.message, "warn");
+      } finally {
+        $("send").disabled = false;
+      }
+    });
+
+    $("logout").addEventListener("click", async () => {
+      await api("logout", { method: "POST" }).catch(() => {});
+      location.reload();
+    });
+    for (const el of document.querySelectorAll("input[name=fw]")) el.addEventListener("change", () => (layout(), setManifest()));
+    for (const el of document.querySelectorAll("input[name=board]")) {
+      el.addEventListener("change", () => {
+        // 新しく登録するときの名前が既定のままなら、ボードの名前にする
+        if (Object.values(BOARDS).some((b) => b.name === $("name").value)) $("name").value = board().name;
+        issued = null;
+        builtin = null;
+        $("fwVersion").textContent = "";
+        layout();
+        loadBuiltin();
+      });
+    }
+    $("useRelay").addEventListener("change", layout);
+    $("device").addEventListener("change", layout);
+    // 返したり手放したりしたデバイスを消す。預かった画像やセンサー値も消え、デバイスはもうつながらない
+    $("deleteDevice").addEventListener("click", async () => {
+      const opt = $("device").selectedOptions[0];
+      if (!opt || opt.value === "new") return;
+      if (!confirm(`「${opt.textContent}」を relay から消します。預かっている画像やセンサー値も消え、このデバイスはつながらなくなります。\nRemove this device? Its images and readings are deleted and it can no longer connect.`)) return;
+      try {
+        await api(`devices/${encodeURIComponent(opt.value)}/delete`, { method: "POST" });
+        log(`消しました / Removed: ${opt.textContent}`);
+        if (issued?.device_id === opt.value) issued = null;
+        opt.remove();
+        $("device").value = "new";
+        layout();
+      } catch (e) {
+        log(`消せませんでした / Couldn't remove: ${e.message}`, "warn");
+      }
+    });
+    $("localFile").addEventListener("change", setManifest);
+    $("localKind").addEventListener("change", setManifest);
+
+    layout();
+    loadMe();
+    loadBuiltin();
+  </script>
+</body>
+</html>

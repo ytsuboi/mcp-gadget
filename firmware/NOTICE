@@ -1,0 +1,56 @@
+MCP gadget firmware
+
+This firmware contains code derived from the following projects.
+
+Muse Gadget SDK (https://github.com/facebookincubator/muse-gadget-sdk)
+  Licensed under the Apache License, Version 2.0.
+  - esp32/components/muse/boards/board_reterminal_sticky.c
+      Copyright (c) 2026 limengdu. SPDX-License-Identifier: Apache-2.0
+      -> main/board_sticky.c (GPIO setup, GT911 bring-up, BQ27220 reads, PDM microphone)
+  - esp32/main/reterminal_sht4x.c
+      Copyright (c) Meta Platforms, Inc. and affiliates.
+      -> main/board_sticky.c, main/board_e100x.c (SHT4x command, CRC and conversion)
+  - esp32/main/reterminal_battery.c
+      Copyright (c) Meta Platforms, Inc. and affiliates.
+      -> main/board_e100x.c (battery ADC, divider, voltage-to-charge curve)
+  - esp32/main/epd_uc8179.c, esp32/main/epd_spectra6.c
+      Copyright (c) Meta Platforms, Inc. and affiliates.
+      -> main/epd_uc8179.c, main/epd_spectra6.c
+  - esp32/main/epaper_status.c (dither_gray4_planes, dither_color, the Spectra 6 inks)
+      Copyright (c) Meta Platforms, Inc. and affiliates.
+      -> main/screen.cpp
+  - esp32/components/muse/eink/muse_eink_ui.cpp (dither_image, present_image)
+    esp32/main/image_fetch.c (draw_jpeg, jpeg_out)
+      Copyright (c) Meta Platforms, Inc. and affiliates.
+      -> main/screen.cpp
+  - esp32/components/muse/eink/muse_eink_settings.cpp (pages, row/button/note helpers,
+    Wi-Fi page, text entry with FreeInk's keyboard, on_action)
+    esp32/components/muse/eink/muse_eink_ui.cpp (touch_task, handle_touch, ui_task, present,
+    set_page, draw_dots)
+      Copyright (c) Meta Platforms, Inc. and affiliates.
+      -> main/ui/ui_pages.cpp, main/ui/ui.cpp
+  - esp32/components/muse/muse_wifi.c (saved networks, picking the strongest; behaviour only,
+    rewritten)
+      Copyright (c) Meta Platforms, Inc. and affiliates.
+      -> main/net.c
+  - esp32/devices/sdkconfig.reterminal-sticky
+      Copyright (c) 2026 limengdu. SPDX-License-Identifier: Apache-2.0
+      -> sdkconfig.defaults
+  The Muse board file credits its hardware reference to Seeed-reTerminal-E10xx-Firmware
+  factory_fw (MIT, Copyright (c) 2026 JoJang2u).
+
+
+Seeed_GFX2 (UC8179 4-gray waveforms), MIT License, Copyright (c) 2026 Seeed Studio
+  main/uc8179_gray4_lut.h, as adapted in the Muse Gadget SDK (license text in the file).
+
+Noto Sans CJK (https://github.com/notofonts/noto-cjk, commit 165c01b46ea533872e002e0785ff17e44f6d97d8)
+  Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+  Licensed under the SIL Open Font License, version 1.1.
+  main/fonts/noto_cjk_24.bin is NotoSansCJKjp-Regular.otf subset and rendered to a 24 px
+  1-bit bitmap font by tools/fontgen.
+
+FreeInk SDK (https://github.com/Free-Ink/freeink-sdk), MIT License
+  Fetched at build time by the ESP-IDF component manager (main/idf_component.yml);
+  not copied into this repository.
+
+The Muse Gadgets service and SDK tokens are not used.

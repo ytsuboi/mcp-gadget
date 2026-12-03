@@ -1,0 +1,22 @@
+[project]
+name = "mcp-gadget-simulator"
+version = "0.1.0"
+description = "Device simulator for the mcp-gadget relay"
+requires-python = ">=3.11"
+dependencies = ["websockets>=17,<18"]
+
+[project.optional-dependencies]
+dev = ["pytest>=9,<10"]
+
+[project.scripts]
+mcp-gadget-sim = "simulator:main"
+
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["simulator"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

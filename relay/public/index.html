@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MCP gadget</title>
+  <style>
+    :root { --ink: #111; --muted: #555; --line: #ccc; --bg: #fff; --code: #f4f4f4; }
+    body { font-family: system-ui, sans-serif; color: var(--ink); background: var(--bg); max-width: 44rem; margin: 1.5rem auto 3rem; padding: 0 1rem; line-height: 1.7; }
+    h1 { font-size: 1.6rem; margin: 0 0 0.2rem; }
+    h2 { font-size: 1.25rem; margin: 2rem 0 0.4rem; border-bottom: 1px solid var(--line); padding-bottom: 0.2rem; }
+    h3 { font-size: 1.05rem; margin: 1.2rem 0 0.3rem; }
+    .en { color: var(--muted); font-size: 0.9em; }
+    .note { color: var(--muted); font-size: 0.92em; }
+    code, pre { font-family: ui-monospace, monospace; font-size: 0.88em; background: var(--code); border-radius: 4px; }
+    code { padding: 0.05rem 0.3rem; }
+    pre { padding: 0.6rem 0.8rem; overflow-x: auto; }
+    .url { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+    .url code { font-size: 1rem; padding: 0.3rem 0.5rem; }
+    button { font: inherit; padding: 0.25rem 0.8rem; cursor: pointer; }
+    details { border: 1px solid var(--line); border-radius: 8px; padding: 0.4rem 0.9rem; margin: 0.6rem 0; }
+    summary { cursor: pointer; font-weight: 600; }
+    details[open] summary { margin-bottom: 0.3rem; }
+    ol, ul { padding-left: 1.4rem; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.95em; }
+    th, td { border: 1px solid var(--line); padding: 0.3rem 0.5rem; text-align: left; vertical-align: top; }
+  </style>
+</head>
+<body>
+  <h1>MCP gadget</h1>
+  <p>AI から描ける、机の上の小さな e-paper。Claude や ChatGPT、Gemini、Grok から MCP で、Seeed reTerminal Sticky に絵や文字を描き、温湿度を読みます。<br>
+    <span class="en">A small e-paper screen your AI can draw on. Connect Claude, ChatGPT, Gemini or Grok over MCP to draw on a Seeed reTerminal Sticky and read its sensors.</span></p>
+
+  <h2>用意するもの <span class="en">What you need</span></h2>
+  <ul>
+    <li>Seeed reTerminal Sticky と USB ケーブル <span class="en">A Seeed reTerminal Sticky and a USB cable</span></li>
+    <li>パソコンの Chrome か Edge（Web Flasher で使う） <span class="en">Chrome or Edge on a computer, for the Web Flasher</span></li>
+    <li><strong>GitHub のアカウント</strong>（無料）。Sticky の登録と、AI からつなぐときのログインに使います。持っていなければ <a href="https://github.com/signup">github.com/signup</a> で作れます。
+      <span class="en"><strong>A GitHub account</strong> (free). It's how you sign in, both to register the Sticky and to connect your AI. Create one at <a href="https://github.com/signup">github.com/signup</a>.</span></li>
+    <li>2.4GHz の Wi-Fi <span class="en">2.4 GHz Wi-Fi</span></li>
+    <li>MCP をつなげる AI（下の表） <span class="en">An AI app that can connect to MCP (see the table below)</span></li>
+  </ul>
+
+  <h2>1. Sticky を準備する <span class="en">Set up the Sticky</span></h2>
+  <p>Sticky を USB でつなぎ、<a href="/flasher/">Web Flasher</a> でファームを書き込んで「設定を送る」まで進めてください。Wi-Fi は Sticky の画面（左にスワイプ → Wi-Fi）でも選べます。<br>
+    <span class="en">Plug the Sticky in over USB and use the <a href="/flasher/">Web Flasher</a> to install the firmware and send its settings.</span></p>
+
+  <h2>2. AI につなぐ <span class="en">Connect your AI</span></h2>
+  <p>どの AI でも、この URL を MCP サーバー（カスタムコネクタ）として追加します。<br>
+    <span class="en">Add this URL as an MCP server (custom connector) in your AI app.</span></p>
+  <div class="url"><code id="mcpUrl"></code><button type="button" id="copy">コピー / Copy</button></div>
+  <p>追加すると、この relay の同意画面が開きます。「許可」を押して、GitHub でログインしてください。Sticky の準備に使ったのと同じ GitHub アカウントを使います。<br>
+    <span class="en">When you add it, this relay's consent page opens. Press Allow and sign in with the same GitHub account you used for the Sticky.</span></p>
+
+  <table>
+    <thead>
+      <tr><th>AI</th><th>プラン <span class="en">Plan</span></th><th>自分で作った画面を描く <span class="en">Draws screens it makes</span></th><th>一覧・温湿度・公開画像 <span class="en">List, sensors, public images</span></th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Claude</td><td>無料でも可（1つまで） <span class="en">Free (one connector)</span></td><td>○ 有料プラン <span class="en">paid plans</span><br>× 無料プラン <span class="en">free plan</span></td><td>○</td></tr>
+      <tr><td>Claude Code</td><td>Claude Code を使えるプラン <span class="en">any plan with Claude Code</span></td><td>○ そのまま <span class="en">as is</span></td><td>○</td></tr>
+      <tr><td>Codex CLI</td><td>Codex を使えるプラン <span class="en">any plan with Codex</span></td><td>○ curl を許可 <span class="en">approve curl</span></td><td>○</td></tr>
+      <tr><td>ChatGPT</td><td>Plus 以上 <span class="en">Plus or higher</span></td><td>○ Work モード <span class="en">Work mode</span><br>× 普通のチャット <span class="en">normal chat</span></td><td>○</td></tr>
+      <tr><td>Gemini</td><td>無料でも可 <span class="en">Free</span></td><td>○ Task（Google AI Pro） <span class="en">Task on AI Pro</span><br>△ 無料プランは Google Drive を経由 <span class="en">free plan: through Google Drive</span><br>× 普通の Chat <span class="en">normal Chat</span></td><td>○</td></tr>
+      <tr><td>Grok</td><td>無料でも可 <span class="en">Free</span></td><td>○ 普通のチャットでそのまま <span class="en">in a normal chat</span></td><td>○</td></tr>
+    </tbody>
+  </table>
+  <p class="note">2026年11月30日（Grok は12月2日）に確かめた結果です。各サービスの画面やプランは変わることがあります。<br>
+    <span class="en">As tested on 30 Nov 2026 (Grok on 2 Dec); the apps and their plans may change.</span></p>
+
+  <details>
+    <summary>Claude（デスクトップアプリ・Web）</summary>
+    <ol>
+      <li>設定 → プラグイン（コネクタ）を開き、右上の「追加」→「カスタムコネクタを追加」</li>
+      <li>名前は「MCP gadget」、URL に上の URL を入れて追加する。認証と OAuth クライアントは自動で見つかる（「検出済み」）ので、そのままでよい</li>
+      <li>同意画面で「許可」、GitHub でログイン</li>
+    </ol>
+    <p class="en">Settings → Plugins (Connectors) → Add → Add custom connector. Name it "MCP gadget" and enter the URL above; authentication and the OAuth client are detected, so leave them. Then Allow on the consent page and sign in with GitHub.</p>
+    <p class="note">無料プランでもカスタムコネクタを1つ追加でき、一覧・温湿度・公開されている画像（draw_url）は使えます。自分で作った画面を描けるのは有料プランです。
+      無料プランのコード実行は、外へ通信できる先がパッケージマネージャーだけなので、作った画像を送れません。<br>
+      <span class="en">The free plan can add one custom connector and use the list, the sensors and public image URLs (draw_url). Drawing screens Claude makes itself needs a paid plan:
+      on the free plan, code execution can only reach package managers, so it can't upload the image.</span></p>
+  </details>
+
+  <details>
+    <summary>Claude Code</summary>
+    <pre id="claudeCode"></pre>
+    <p>Claude Code を起動し直して <code>/mcp</code> を開き、<code>mcp-gadget</code> を選んで「Authenticate」。ブラウザで同意して GitHub でログインします。<br>
+      <span class="en">Restart Claude Code, open <code>/mcp</code>, pick <code>mcp-gadget</code> and Authenticate. Allow in the browser and sign in with GitHub.</span></p>
+  </details>
+
+  <details>
+    <summary>Codex CLI</summary>
+    <pre id="codex"></pre>
+    <p>追加するとそのままブラウザが開くので、同意して GitHub でログインします。<br>
+      <span class="en">A browser opens right away; Allow and sign in with GitHub.</span></p>
+    <p class="note">Codex は画像を作れますが、既定ではネットワークを止めていて、アップロードできません。<code>/permissions</code> で「Ask for approval」を選び、curl の実行を求められたら許可してください。<br>
+      <span class="en">Codex can make images, but by default its sandbox has no network, so it can't upload them. Choose "Ask for approval" in <code>/permissions</code> and approve curl when asked.</span></p>
+  </details>
+
+  <details>
+    <summary>ChatGPT（Plus 以上）</summary>
+    <ol>
+      <li><a href="https://chatgpt.com/plugins">chatgpt.com/plugins</a> を開き、右上の「追加」→「カスタム MCP サーバーを追加」</li>
+      <li>名前は「MCP gadget」、サーバー URL に上の URL、認証は「OAuth」（登録方法は CIMD が自動で選ばれる）</li>
+      <li>「理解したうえで続けます」にチェックして「プラグインとして作成」。同意画面で「許可」、GitHub でログイン</li>
+    </ol>
+    <p class="en"><a href="https://chatgpt.com/plugins">chatgpt.com/plugins</a> → Add → Add custom MCP server. Name it "MCP gadget", enter the URL above as the server URL and choose OAuth (CIMD is picked for you). Tick "I understand and want to continue", press "Create as a plugin", then Allow on the consent page and sign in with GitHub.</p>
+    <p class="note">自分で作った画面を描くには、<strong>Work モード</strong>で頼んでください。普通のチャットはアップロードできないので、公開されている画像の URL を渡す描き方（draw_url）だけになります。無料プランはカスタム MCP サーバーを追加できません。<br>
+      <span class="en">To draw screens it makes itself, ask in <strong>Work mode</strong>; a normal chat can't upload, so it can only draw public image URLs (draw_url). The free plan can't add custom MCP servers.</span></p>
+  </details>
+
+  <details>
+    <summary>Gemini</summary>
+    <ol>
+      <li>カスタマイズ → 連携サービス を開き、右上の「＋ カスタム」</li>
+      <li>MCP サーバーの URL に上の URL を入れて「次へ」。確認の画面で同意のチェックを入れて「接続」</li>
+      <li>Google の連携の画面で「同意して続行」、この relay の同意画面で「許可」、GitHub でログイン</li>
+    </ol>
+    <p class="en">Customize → Connected apps (連携サービス) → + Custom. Enter the URL above, press Next, tick the agreement and Connect. Agree and continue on Google's linking page, then Allow on this relay's consent page and sign in with GitHub.</p>
+    <p>頼むときは、入力欄で <code>@</code> を打って「Mcp Gadget」を選んでください。選ばずに頼むと、Gemini がほかの連携サービス（Google Workspace など）と取り違えることがあります。<br>
+      <span class="en">When you ask, type <code>@</code> in the prompt box and pick "Mcp Gadget"; otherwise Gemini may pick another app such as Google Workspace.</span></p>
+    <p class="note">無料プランでもつなげます。自分で作った画面を描くには、入力欄の下の <strong>Task</strong> を選んで頼んでください。Google AI Pro ならそのまま描けます。
+      無料プランの Task は外へ通信できないので、Google Drive を経由します。連携サービスで Google Workspace（スマート機能）をオンにし、
+      「自分で描いて Sticky に送って」と頼むと、作った画像を Drive に「リンクを知っている全員」で共有して描きます。画像は Drive に公開のまま残るので、不要になったら消してください。
+      普通の Chat では、公開されている画像の URL を渡す描き方だけになります。ツールを初めて使うときに許可を求められます。<br>
+      <span class="en">The free plan can connect. To draw screens it makes itself, pick <strong>Task</strong> under the prompt box. On Google AI Pro it draws directly.
+      Task on the free plan has no network, so it goes through Google Drive: turn on Google Workspace (smart features) in Connected apps and ask it to draw something itself;
+      it shares the image on Drive with "anyone with the link" and draws it. The image stays public on Drive, so delete it when done.
+      A normal Chat can only draw public image URLs. It asks permission the first time it uses each tool.</span></p>
+  </details>
+
+  <details>
+    <summary>Grok</summary>
+    <ol>
+      <li>設定 → Connect Apps を開き、一番下の「Add a custom connector」</li>
+      <li>名前は <code>mcp-gadget</code>、サーバー URL に上の URL を入れる。ヘッダーは空のまま「MCPを追加」</li>
+      <li>この relay の同意画面で「許可」、GitHub でログイン</li>
+    </ol>
+    <p class="en">Settings → Connect Apps → Add a custom connector (at the bottom). Name it <code>mcp-gadget</code>, enter the URL above as the server URL, leave the headers empty and press Add. Then Allow on this relay's consent page and sign in with GitHub.</p>
+    <p class="note">無料プランの普通のチャットで、一覧・温湿度に加えて、自分で作った画面も描けます。<br>
+      <span class="en">On the free plan, a normal chat can list your gadgets, read the sensors and draw screens it makes itself.</span></p>
+  </details>
+
+  <h2>3. 頼んでみる <span class="en">Try it</span></h2>
+  <ul>
+    <li>「MCP gadget のデバイスを一覧して」 <span class="en">"List my MCP gadgets"</span></li>
+    <li>「Sticky の温度と湿度を教えて」 <span class="en">"What are the temperature and humidity at my Sticky?"</span></li>
+    <li>「Sticky に何か描いて」 <span class="en">"Draw something on my Sticky"</span></li>
+    <li>「Sticky の伝言を読んで」 <span class="en">"Read the voice messages on my Sticky"</span></li>
+  </ul>
+  <p class="note">伝言: Sticky の AI ボタンを押し続けると「RECORDING」になり、話して離すと送られます（30秒まで、新しい5件を残します）。relay が文字に起こすので、AI に読んでもらえます。機械の書き起こしなので、誤りがあることがあります。<br>
+    <span class="en">Voice messages: hold the AI button on the Sticky until it shows "RECORDING", speak, and release to send (up to 30 seconds; the newest 5 are kept). The relay transcribes them so your AI can read them. Machine transcripts can contain mistakes.</span></p>
+  <p class="note">電池で動いている Sticky は、使われていないと Wi-Fi を切って眠り、15分ごとに起きます。眠っている間に頼んだ絵は、次に起きたときに描かれます（本体のボタンを押すとすぐ起きます）。画面をうっかりタップして消したときは、ステータス画面の「Show last image」で戻せます。<br>
+    <span class="en">On battery the Sticky turns Wi-Fi off and sleeps when nobody uses it, waking every 15 minutes. A drawing asked for while it sleeps appears at its next wake (press a button to wake it now). If you tap a drawing away by mistake, press "Show last image" on the status screen.</span></p>
+
+  <div class="note" style="margin-top:2.5rem;border-top:1px solid var(--line);padding-top:0.6rem">
+    <p><strong>ご注意 / Disclaimer</strong></p>
+    <ul>
+      <li>試作中のサービスです。現状のまま提供し、動作や継続を保証しません。予告なく変更・停止することがあります。Seeed の公式の製品・サポートではありません。</li>
+      <li>ファームを書き込むと、Sticky の工場出荷のファームは消えます。書き込みと、それによって起きたことは、ご自身の責任でお願いします。</li>
+      <li>送った画像とセンサーの値は、この relay（Cloudflare）を通り、最後の画像1枚とデバイスの状態が保存されます。伝言の録音は新しい5件が保存され、Cloudflare の Workers AI で文字に起こします。AI のサービスに渡るデータは、そのサービスの規約に従います。</li>
+    </ul>
+    <p class="en">Experimental and provided as is, without warranty; it may change or stop without notice. Not an official Seeed product, and not supported by Seeed.
+      Installing the firmware replaces the Sticky's factory firmware, at your own risk.
+      Images and sensor values pass through this relay (Cloudflare), which keeps the last image and the device state. It keeps the newest 5 voice messages and transcribes them with Cloudflare Workers AI. Data sent to AI services is subject to their terms.</p>
+    <p>© 2026 Yoshihiro TSUBOI at Seeed K.K.</p>
+  </div>
+
+  <script>
+    // この relay の URL（自分で立てた relay なら、その URL になる）
+    const origin = location.protocol.startsWith("http") ? location.origin : "https://<your relay>"; // ファイルを直接開いたとき
+    const url = `${origin}/mcp`;
+    document.getElementById("mcpUrl").textContent = url;
+    document.getElementById("claudeCode").textContent = `claude mcp add --transport http mcp-gadget ${url}`;
+    document.getElementById("codex").textContent = `codex mcp add mcp-gadget --url ${url}`;
+    document.getElementById("copy").addEventListener("click", async (e) => {
+      await navigator.clipboard.writeText(url).catch(() => {});
+      e.target.textContent = "コピーしました / Copied";
+    });
+  </script>
+</body>
+</html>

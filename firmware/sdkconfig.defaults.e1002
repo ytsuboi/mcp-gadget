@@ -1,0 +1,2 @@
+# reTerminal E1002（sdkconfig.defaults に重ねる。firmware/README.md）
+CONFIG_MGD_BOARD_E1002=y

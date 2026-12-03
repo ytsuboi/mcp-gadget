@@ -1,0 +1,38 @@
+MCP gadget
+Copyright 2026 Yoshihiro TSUBOI at Seeed K.K.
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+This is a personal project. It is not an official Seeed product and is not supported by Seeed.
+
+This project contains or is derived from the following third-party works.
+
+Muse Gadget SDK (https://github.com/facebookincubator/muse-gadget-sdk)
+  Copyright (c) Meta Platforms, Inc. and affiliates; Copyright (c) 2026 limengdu.
+  Licensed under the Apache License, Version 2.0.
+  Parts of the firmware are derived from it; see firmware/NOTICE for the files.
+
+Seeed version of the Muse Gadget SDK, web-flasher
+  (https://github.com/Seeed-Projects/seeedstudio-muse-gadget-sdk)
+  Copyright (c) Meta Platforms, Inc. and affiliates.
+  Licensed under the Apache License, Version 2.0.
+  relay/public/flasher/flasher-hooks.js is copied unchanged;
+  relay/public/flasher/sticky-serial.js is derived from sdk-token.js.
+
+ESP Web Tools 10.4.0 (https://github.com/esphome/esp-web-tools)
+  Licensed under the Apache License, Version 2.0.
+  Bundled in relay/public/flasher/vendor/esp-web-tools-10.4.0/ with its LICENSE.
+
+FreeInk SDK (https://github.com/Free-Ink/freeink-sdk)
+  Copyright (c) 2026 FreeInk. Licensed under the MIT License (LICENSES/FreeInk-SDK-MIT.txt).
+  Built into the firmware binaries in relay/public/flasher/firmware/.
+
+Noto Sans CJK (https://github.com/notofonts/noto-cjk) and Noto Sans
+  Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+  Licensed under the SIL Open Font License, Version 1.1 (LICENSES/Noto-Sans-CJK-OFL-1.1.txt).
+  firmware/main/fonts/noto_cjk_24.bin is a subset rendered to a 24 px 1-bit bitmap font by
+  tools/fontgen; FreeInk's built-in Latin font is a bitmap of Noto Sans.
+
+ESP-IDF (https://github.com/espressif/esp-idf) and Espressif components
+  (esp_websocket_client, cJSON, esp_lcd_touch_gt911)
+  Licensed under the Apache License, Version 2.0 (cJSON: MIT License).
+  Built into the firmware binaries.

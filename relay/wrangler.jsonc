@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "relay",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-20",
+  // global_fetch_strictly_public: OAuth の Client ID Metadata Document（URL の client_id）を取りに行くのに要る
+  //（workers-oauth-provider の README）
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "durable_objects": {
+    "bindings": [{ "name": "USER_STORE", "class_name": "UserStore" }]
+  },
+  // 無料プランでは SQLite 方式の Durable Object しか使えない
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserStore"] }],
+  // OAuth のクライアント、認可コード、トークン（ハッシュと暗号化した props）、同意画面の状態。workers-oauth-provider が使う。
+  // id は書かない: wrangler deploy が最初のデプロイで作り、以後はデプロイ済みの Worker のものを引き継ぐ（自分で立てる人のため）
+  "kv_namespaces": [{ "binding": "OAUTH_KV" }],
+  // 伝言（録音）の書き起こし。Workers AI の Whisper。推論は Cloudflare 側で動き、Worker の CPU 時間に数えない（無料の枠あり）
+  "ai": { "binding": "AI" },
+  // Web Flasher のページ、ESP Web Tools、ファームの bin（public/flasher/）。静的ファイルは Worker より先に配られ、CPU 時間を使わない。
+  // ファームの bin（public/flasher/firmware/）は scripts/flasher-firmware.sh が firmware/build から作る（Git には入れない）
+  "assets": { "directory": "./public" },
+  // ログインできる GitHub のユーザー名 ALLOWED_USERS は secret（.dev.vars.example）。vars に置くと、ダッシュボードで変えても
+  // 次のデプロイで戻ってしまう。Deploy to Cloudflare ボタンも、デプロイのときに secret として聞く
+  "vars": {
+    // 接続中のデバイスに表示を送ったあと、ack（描き終えた）を待つ時間（ミリ秒）。
+    // デバイスは画像を取得・展開してから e-paper を全面書き換えするので数秒かかる（Muse の draw_url は60秒待つ）
+    "ACK_WAIT_MS": "30000"
+  }
+}

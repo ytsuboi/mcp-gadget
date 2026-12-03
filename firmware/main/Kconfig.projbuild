@@ -1,0 +1,24 @@
+menu "MCP gadget"
+
+choice MGD_BOARD
+    prompt "ボード"
+    default MGD_BOARD_STICKY
+    help
+        どのデバイス向けにビルドするか。ボードごとに sdkconfig.defaults.<board> がある（firmware/README.md）
+
+config MGD_BOARD_STICKY
+    bool "Seeed reTerminal Sticky（3.97インチ、480x800、4階調、タッチ）"
+config MGD_BOARD_E1001
+    bool "Seeed reTerminal E1001（7.5インチ、800x480、白黒・4階調）"
+config MGD_BOARD_E1002
+    bool "Seeed reTerminal E1002（7.3インチ、800x480、6色）"
+endchoice
+
+config MGD_RELAY_URL
+    string "relay の URL（既定値）"
+    default ""
+    help
+        relay の http(s):// URL。シリアルの >relay=<url> で書き換えられる（NVS に保存）。
+        空のときはシリアルで設定するまで接続しない。
+
+endmenu
