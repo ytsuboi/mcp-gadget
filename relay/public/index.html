@@ -24,12 +24,70 @@
     ol, ul { padding-left: 1.4rem; }
     table { border-collapse: collapse; width: 100%; font-size: 0.95em; }
     th, td { border: 1px solid var(--line); padding: 0.3rem 0.5rem; text-align: left; vertical-align: top; }
+    .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin: 0.8rem 0; }
+    .photos figure { margin: 0; }
+    .photos img { width: 100%; height: 13rem; object-fit: contain; background: var(--code); border-radius: 6px; display: block; }
+    .photos figcaption { font-size: 0.85em; color: var(--muted); line-height: 1.4; margin-top: 0.3rem; }
+    @media (max-width: 34rem) { .photos { grid-template-columns: repeat(2, 1fr); } }
+    .photos a { cursor: zoom-in; }
+    .shots { margin: 0.5rem 0 1rem; max-width: 34rem; }
+    .shots figure { margin: 0; }
+    .shots a { cursor: zoom-in; }
+    .shots img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; display: block; }
+    .shots figcaption { font-size: 0.85em; color: var(--muted); line-height: 1.4; margin-top: 0.3rem; }
+    #zoom { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 96vh; }
+    #zoom::backdrop { background: rgba(0, 0, 0, 0.8); }
+    #zoom .close { position: fixed; top: 0.8rem; right: 0.8rem; font-size: 1rem; padding: 0.4rem 0.9rem; border: 0; border-radius: 999px; background: #fff; color: #111; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
+    #zoom img { display: block; max-width: 96vw; max-height: 90vh; cursor: zoom-out; border-radius: 6px; }
   </style>
 </head>
 <body>
   <h1>MCP gadget</h1>
   <p>AI から描ける、机の上の小さな e-paper。Claude や ChatGPT、Gemini、Grok から MCP で、Seeed reTerminal Sticky に絵や文字を描き、温湿度を読みます。<br>
     <span class="en">A small e-paper screen your AI can draw on. Connect Claude, ChatGPT, Gemini or Grok over MCP to draw on a Seeed reTerminal Sticky and read its sensors.</span></p>
+
+  <h2>できること <span class="en">What it does</span></h2>
+  <p>いつも使っている AI のチャットで頼むだけで、机の上の画面が変わります。専用のアプリは要りません。<br>
+    <span class="en">Ask in the AI chat you already use, and the screen on your desk changes. No special app.</span></p>
+  <ul>
+    <li><strong>描く</strong>: 「今日の予定を Sticky に出して」「明日の天気を描いて」「猫の絵を描いて」。AI が文字や絵、グラフの画面を作って表示します。e-paper なので、電池が切れても表示は残ります。<br>
+      <span class="en"><strong>Draw</strong>: "Put today's schedule on my Sticky", "Draw tomorrow's weather", "Draw a cat". The AI makes a screen of text, pictures or charts and shows it. It's e-paper, so the picture stays even without power.</span>
+      <div class="photos">
+        <figure><a href="/images/sticky-gemini-dashboard-large.jpg" class="zoom"><img src="/images/sticky-gemini-dashboard.jpg" alt="Gemini が作ったダッシュボード風の画面" loading="lazy"></a>
+          <figcaption>Gemini が作ったダッシュボード（温湿度と電池も）<br>A dashboard by Gemini, with sensors and battery</figcaption></figure>
+        <figure><a href="/images/sticky-claude-code-large.jpg" class="zoom"><img src="/images/sticky-claude-code.jpg" alt="Claude Code から描いた画面" loading="lazy"></a>
+          <figcaption>Claude Code から MCP で描いた画面<br>Drawn from Claude Code over MCP</figcaption></figure>
+        <figure><a href="/images/sticky-gemini-cat-large.jpg" class="zoom"><img src="/images/sticky-gemini-cat.jpg" alt="猫とマグカップと温湿度の画面" loading="lazy"></a>
+          <figcaption>無料の Gemini が描いたおやすみの画面<br>A good-night screen by the free Gemini</figcaption></figure>
+        <figure><a href="/images/sticky-morning-weather-large.jpg" class="zoom"><img src="/images/sticky-morning-weather.jpg" alt="Sticky に出た日付と天気の画面" loading="lazy"></a>
+          <figcaption>Grok が毎朝描く日付と天気<br>Grok's daily date and weather</figcaption></figure>
+        <figure><a href="/images/sticky-illustration-large.jpg" class="zoom"><img src="/images/sticky-illustration.jpg" alt="Sticky に AI が描いた飛行機と山のイラスト" loading="lazy"></a>
+          <figcaption>ChatGPT が描いたイラスト（4階調）<br>An illustration by ChatGPT (4 grays)</figcaption></figure>
+        <figure><a href="/images/e1002-gemini-large.jpg" class="zoom"><img src="/images/e1002-gemini.jpg" alt="E1002 に出た6色の Gemini の画面" loading="lazy"></a>
+          <figcaption>E1002 では6色で描けます<br>Six colors on the E1002</figcaption></figure>
+      </div>
+    </li>
+    <li><strong>測る</strong>: 「部屋の温度と湿度は？」。本体のセンサーの温湿度と、電池の残りを AI が読みます。<br>
+      <span class="en"><strong>Sense</strong>: "How warm and humid is my room?" The AI reads the temperature, humidity and battery level from the device.</span>
+      <div class="shots">
+        <figure><a href="/images/chat-sensors-large.png" class="zoom"><img src="/images/chat-sensors.png" alt="Claude に部屋の温度と湿度を聞いた画面" loading="lazy"></a></figure>
+      </div>
+    </li>
+    <li><strong>伝言</strong>: ボタン（Sticky はグレー、E1002 はグリーン）を押しながら話し、離すと録音が終わります。relay が文字に起こして残すので、あとで「伝言ある？」と聞けば、AI が読んで答えます。<br>
+      <span class="en"><strong>Voice notes</strong>: hold the button (gray on the Sticky, green on the E1002), speak, and release to stop; the relay transcribes it. Later, ask "Any messages?" and the AI reads them.</span>
+      <div class="shots">
+        <figure><a href="/images/chat-voice-large.png" class="zoom"><img src="/images/chat-voice.png" alt="Claude が書き起こした伝言を読んだ画面" loading="lazy"></a></figure>
+      </div>
+    </li>
+    <li><strong>毎朝の画面</strong>: AI の定期実行（Grok の Automations や Claude の定期タスクなど）と組み合わせると、毎朝その日の日付と天気を描かせることもできます。<br>
+      <span class="en"><strong>Every morning</strong>: with your AI's scheduled tasks (such as Grok's Automations or Claude's scheduled tasks), it can draw the date and weather each morning.</span></li>
+  </ul>
+  <dialog id="zoom"><button type="button" class="close" aria-label="閉じる / Close">× 閉じる / Close</button><img alt=""></dialog>
+  <p>使える機種: reTerminal Sticky（480x800、4階調、タッチ）、reTerminal E1002（800x480、6色）。電池で動き、使われていないときは眠って15分ごとに起きるので、絵が出るまで最大15分ほどかかることがあります（ボタンを押せばすぐ起きます）。<br>
+    <span class="en">Devices: reTerminal Sticky (480x800, 4 grays, touch) and reTerminal E1002 (800x480, 6 colors). They run on battery and sleep when idle, waking every 15 minutes, so a drawing can take up to about 15 minutes to appear (press a button to wake it now).</span></p>
+  <pre>AI ─MCP─▶ relay（このサイト / this site）◀─Wi-Fi─ reTerminal</pre>
+  <p class="note">このサイトは、AI とデバイスの間をつなぐ relay です。お試し用で、保証はなく、予告なく変更・停止することがあります。続けて使うなら、自分の relay を立てられます（<a href="#own-relay">4. 自分の relay サーバーを用意する</a>）。<br>
+    <span class="en">This site is the relay between your AI and your device. It's a trial: no warranty, and it may change or stop without notice. To keep using it, run your own relay (see <a href="#own-relay">4. Run your own relay</a>).</span></p>
 
   <h2>用意するもの <span class="en">What you need</span></h2>
   <ul>
@@ -149,10 +207,24 @@
     <li>「Sticky に何か描いて」 <span class="en">"Draw something on my Sticky"</span></li>
     <li>「Sticky の伝言を読んで」 <span class="en">"Read the voice messages on my Sticky"</span></li>
   </ul>
-  <p class="note">伝言: Sticky の AI ボタンを押し続けると「RECORDING」になり、話して離すと送られます（30秒まで、新しい5件を残します）。relay が文字に起こすので、AI に読んでもらえます。機械の書き起こしなので、誤りがあることがあります。<br>
-    <span class="en">Voice messages: hold the AI button on the Sticky until it shows "RECORDING", speak, and release to send (up to 30 seconds; the newest 5 are kept). The relay transcribes them so your AI can read them. Machine transcripts can contain mistakes.</span></p>
+  <p class="note">伝言: ボタン（Sticky はグレー、E1002 はグリーン）を押し続けると「RECORDING」になり、話して離すと送られます（30秒まで、新しい5件を残します）。relay が文字に起こすので、AI に読んでもらえます。機械の書き起こしなので、誤りがあることがあります。<br>
+    <span class="en">Voice messages: hold the button (gray on the Sticky, green on the E1002) until it shows "RECORDING", speak, and release to send (up to 30 seconds; the newest 5 are kept). The relay transcribes them so your AI can read them. Machine transcripts can contain mistakes.</span></p>
   <p class="note">電池で動いている Sticky は、使われていないと Wi-Fi を切って眠り、15分ごとに起きます。眠っている間に頼んだ絵は、次に起きたときに描かれます（本体のボタンを押すとすぐ起きます）。画面をうっかりタップして消したときは、ステータス画面の「Show last image」で戻せます。<br>
     <span class="en">On battery the Sticky turns Wi-Fi off and sleeps when nobody uses it, waking every 15 minutes. A drawing asked for while it sleeps appears at its next wake (press a button to wake it now). If you tap a drawing away by mistake, press "Show last image" on the status screen.</span></p>
+
+  <h2 id="own-relay">4. 自分の relay サーバーを用意する <span class="en">Run your own relay</span></h2>
+  <p>このサイトはお試し用です。続けて使うなら、自分の relay を Cloudflare に立ててください。<a href="https://github.com/ytsuboi/mcp-gadget">GitHub のリポジトリ</a>の「Deploy to Cloudflare」ボタンから立てられ、パソコンに何かをインストールする必要はありません。Cloudflare の無料プランで足ります。<br>
+    <span class="en">This site is a trial. To keep using MCP gadget, run your own relay on Cloudflare: press "Deploy to Cloudflare" in the <a href="https://github.com/ytsuboi/mcp-gadget">GitHub repository</a>. Nothing to install on your computer, and Cloudflare's free plan is enough.</span></p>
+  <ul>
+    <li>手順書: <a href="https://github.com/ytsuboi/mcp-gadget/blob/main/SELF-HOSTING.md">SELF-HOSTING.md</a>（GitHub の OAuth アプリの作り方から、デバイスの移し方まで）<br>
+      <span class="en">Guide: <a href="https://github.com/ytsuboi/mcp-gadget/blob/main/SELF-HOSTING.md">SELF-HOSTING.md</a> (from making a GitHub OAuth app to moving your device)</span></li>
+    <li>用意するもの: Cloudflare と GitHub のアカウント（どちらも無料）<br>
+      <span class="en">You need: Cloudflare and GitHub accounts (both free)</span></li>
+    <li>デバイスは、ファームを書き込み直さなくても、新しい relay の Web Flasher（<code>&lt;新しい relay&gt;/flasher/</code>）で設定を送るだけで移せます。<br>
+      <span class="en">To move a device, just send its settings from the new relay's Web Flasher (<code>&lt;your relay&gt;/flasher/</code>); no need to reinstall the firmware.</span></li>
+    <li>ファームと relay のソースもこのリポジトリにあります（Apache License 2.0）。<br>
+      <span class="en">The firmware and relay source are in the same repository (Apache License 2.0).</span></li>
+  </ul>
 
   <div class="note" style="margin-top:2.5rem;border-top:1px solid var(--line);padding-top:0.6rem">
     <p><strong>ご注意 / Disclaimer</strong></p>
@@ -178,6 +250,20 @@
       await navigator.clipboard.writeText(url).catch(() => {});
       e.target.textContent = "コピーしました / Copied";
     });
+  </script>
+  <script>
+    // 写真を押すと、ページの上に大きく出す。右上の「閉じる」、どこか、Esc で閉じる
+    const zoom = document.getElementById("zoom");
+    for (const a of document.querySelectorAll("a.zoom")) {
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        const img = zoom.querySelector("img");
+        img.src = a.href;
+        img.alt = a.querySelector("img").alt;
+        zoom.showModal();
+      });
+    }
+    zoom.addEventListener("click", () => zoom.close());
   </script>
 </body>
 </html>

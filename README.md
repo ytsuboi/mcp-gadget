@@ -6,8 +6,8 @@ the relay transcribes it (Cloudflare Workers AI) so the AI can read it.
 
 | Device | Screen | Notes |
 |---|---|---|
-| [reTerminal Sticky](https://www.seeedstudio.com/) | 480x800, 4 grays | Touch screen: Wi-Fi can be set on the device |
-| [reTerminal E1002](https://www.seeedstudio.com/) | 800x480, 6 colors (Spectra 6) | No touch: set the Wi-Fi in the Web Flasher. A full redraw takes about 20 seconds |
+| [reTerminal Sticky](https://www.seeedstudio.com/reTerminal-Sticky-p-6861.html) | 480x800, 4 grays | Touch screen: Wi-Fi can be set on the device |
+| [reTerminal E1002](https://www.seeedstudio.com/reTerminal-E1002-p-6533.html) | 800x480, 6 colors (Spectra 6) | No touch: set the Wi-Fi in the Web Flasher. A full redraw takes about 20 seconds |
 
 AI から描ける、机の上の小さな e-paper です。日本語の説明は[下](#日本語)にあります。
 
