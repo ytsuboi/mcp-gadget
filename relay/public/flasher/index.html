@@ -43,9 +43,10 @@
   <section>
     <h2>デバイス <span class="en">Device</span></h2>
     <label><input type="radio" name="board" value="sticky" checked> reTerminal Sticky</label>
+    <label><input type="radio" name="board" value="e1001"> reTerminal E1001 <span class="note">（白黒・4階調 / grayscale）</span></label>
     <label><input type="radio" name="board" value="e1002"> reTerminal E1002 <span class="note">（6色 / 6 colors）</span></label>
-    <p class="note" id="e100xNote" hidden>E1002 にはタッチがないので、Wi-Fi はここで設定します。最後の画像に戻すのは左の白いボタン、伝言は緑のボタンを押している間です。<br>
-      <span class="en">The E1002 has no touch screen, so set the Wi-Fi here. The left white button shows the last image; hold the green button to leave a voice message.</span></p>
+    <p class="note" id="e100xNote" hidden><span class="boardName">E1002</span> にはタッチがないので、Wi-Fi はここで設定します。最後の画像に戻すのは左の白いボタン、伝言は緑のボタンを押している間です。<br>
+      <span class="en">The <span class="boardName">E1002</span> has no touch screen, so set the Wi-Fi here. The left white button shows the last image; hold the green button to leave a voice message.</span></p>
   </section>
 
   <section>
@@ -57,7 +58,7 @@
     <div id="localBox" class="sub" hidden>
       <label><input type="file" id="localFile" accept=".bin"></label>
       <label><select id="localKind">
-        <option value="app">アプリだけ（build/mcp-gadget.bin、E1002 は build-e1002/ の中。0x10000 に書き、ブートローダーとパーティション表はこのページのもの）</option>
+        <option value="app">アプリだけ（build/mcp-gadget.bin、E1001 / E1002 は build-e1001/ / build-e1002/ の中。0x10000 に書き、ブートローダーとパーティション表はこのページのもの）</option>
         <option value="merged">まとめたもの（idf.py merge-bin の出力。0x0 に書く）</option>
       </select></label>
     </div>
@@ -120,9 +121,10 @@
     import { sendSettings, wifiCommand } from "./sticky-serial.js";
 
     // ボードごとの違い。usb はポートの一覧に出す USB シリアル（Sticky は Seeed 版の boards.json と同じ、
-    // E1002 は 2026-12-01 に実機で確かめた CH340。E1001 は実機で確かめていないので出さない）。違うボードのファームを書かないよう、ほかのポートは出さない
+    // E1002 は 2026-12-01、E1001 は 2026-12-06 に実機で確かめた CH340。E1001 と E1002 は同じ USB シリアルなので、ボードの取り違えはファームの書き込みでは防げない）。違うボードのファームを書かないよう、ほかのポートは出さない
     const BOARDS = {
       sticky: { name: "Sticky", usb: ["1a86:55d3"], touch: true },
+      e1001: { name: "E1001", usb: ["1a86:7523"], touch: false },
       e1002: { name: "E1002", usb: ["1a86:7523"], touch: false },
     };
     const $ = (id) => document.getElementById(id);
@@ -172,6 +174,7 @@
       $("wifiRequired").hidden = !wifiNeeded || !relay;
       $("localBox").hidden = fw() !== "local";
       $("e100xNote").hidden = board().touch;
+      for (const el of document.querySelectorAll(".boardName")) el.textContent = board().name;
       $("backupName").textContent = boardId();
     }
 

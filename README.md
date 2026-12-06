@@ -7,6 +7,7 @@ the relay transcribes it (Cloudflare Workers AI) so the AI can read it.
 | Device | Screen | Notes |
 |---|---|---|
 | [reTerminal Sticky](https://www.seeedstudio.com/reTerminal-Sticky-p-6861.html) | 480x800, 4 grays | Touch screen: Wi-Fi can be set on the device |
+| [reTerminal E1001](https://www.seeedstudio.com/reTerminal-E1001-p-6534.html) | 800x480, 4 grays | No touch: set the Wi-Fi in the Web Flasher. A full redraw takes about 2 seconds |
 | [reTerminal E1002](https://www.seeedstudio.com/reTerminal-E1002-p-6533.html) | 800x480, 6 colors (Spectra 6) | No touch: set the Wi-Fi in the Web Flasher. A full redraw takes about 20 seconds |
 
 AI から描ける、机の上の小さな e-paper です。日本語の説明は[下](#日本語)にあります。
@@ -46,18 +47,16 @@ Details of the relay itself: [relay/README.md](relay/README.md).
 
 ## Firmware
 
-`relay/public/flasher/firmware/` holds builds that were tested on a real Sticky and E1002, so the Web Flasher works without
+`relay/public/flasher/firmware/` holds builds that were tested on a real Sticky, E1001 and E1002, so the Web Flasher works without
 building anything. The version is in each `manifest.json`; the checksums are in `SHA256SUMS`. To build it yourself (ESP-IDF v6.0.3):
 
 ```sh
 cd firmware
 idf.py build                  # Sticky
+idf.py -B build-e1001 -D SDKCONFIG=build-e1001/sdkconfig -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.e1001" build
 idf.py -B build-e1002 -D SDKCONFIG=build-e1002/sdkconfig -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.e1002" build
 idf.py -p <port> flash        # or use "Your own build" in the Web Flasher
 ```
-
-The source also builds for the reTerminal E1001 (800x480, grayscale), but it has not been tested on the device and the
-Web Flasher does not offer it.
 
 Then send the settings with the Web Flasher ("Send settings") or `tools/sticky_setup.py`. See [firmware/README.md](firmware/README.md).
 
@@ -80,6 +79,7 @@ Claude、ChatGPT、Gemini、Grok やコーディングエージェントから M
 温湿度と電池を読みます。ボタンを押しながら話すと伝言を残せます。relay が文字に起こし（Cloudflare の Workers AI）、AI が読めます。
 
 - **reTerminal Sticky**: 480x800、4階調。タッチがあり、Wi-Fi は本体でも設定できます。
+- **reTerminal E1001**: 800x480、4階調。タッチがないので、Wi-Fi は Web Flasher で設定します。全面の書き換えは約2秒です。
 - **reTerminal E1002**: 800x480、6色（Spectra 6）。タッチがないので、Wi-Fi は Web Flasher で設定します。全面の書き換えに約20秒かかります。
 
 > **個人のプロジェクトで、現状のまま提供します。** Seeed の公式の製品ではなく、Seeed のサポートもありません。
@@ -89,6 +89,5 @@ Claude、ChatGPT、Gemini、Grok やコーディングエージェントから M
   案内ページに、Chrome か Edge での書き込みと、AI ごとのつなぎ方があります。ログインには GitHub のアカウントが要ります。
 - **続けて使う**: 自分の Cloudflare（無料プランで足ります）に relay を立ててください。手順は [SELF-HOSTING.md](SELF-HOSTING.md#自分の-relay-を立てる) にあります。
   Deploy to Cloudflare ボタンで、ブラウザだけで立てられます。`ALLOWED_USERS` に自分の GitHub のユーザー名を入れれば、自分だけが使えます。
-- **ファーム**: `relay/public/flasher/firmware/` に、Sticky と E1002 の実機で確かめたものを置いています。自分でビルドする手順は firmware/README.md にあります。
-  E1001（800x480、白黒）向けにもビルドできますが、実機で確かめていないので Web Flasher では配っていません。
+- **ファーム**: `relay/public/flasher/firmware/` に、Sticky、E1001、E1002 の実機で確かめたものを置いています。自分でビルドする手順は firmware/README.md にあります。
 - **製品で使う**: フォークして、自分たちのリポジトリと Cloudflare で運用してください。お試しの relay を前提にしないでください。

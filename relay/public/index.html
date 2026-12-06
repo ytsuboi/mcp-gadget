@@ -73,8 +73,8 @@
         <figure><a href="/images/chat-sensors-large.png" class="zoom"><img src="/images/chat-sensors.png" alt="Claude に部屋の温度と湿度を聞いた画面" loading="lazy"></a></figure>
       </div>
     </li>
-    <li><strong>伝言</strong>: ボタン（Sticky はグレー、E1002 はグリーン）を押しながら話し、離すと録音が終わります。relay が文字に起こして残すので、あとで「伝言ある？」と聞けば、AI が読んで答えます。<br>
-      <span class="en"><strong>Voice notes</strong>: hold the button (gray on the Sticky, green on the E1002), speak, and release to stop; the relay transcribes it. Later, ask "Any messages?" and the AI reads them.</span>
+    <li><strong>伝言</strong>: ボタン（Sticky はグレー、E1001 / E1002 はグリーン）を押しながら話し、離すと録音が終わります。relay が文字に起こして残すので、あとで「伝言ある？」と聞けば、AI が読んで答えます。<br>
+      <span class="en"><strong>Voice notes</strong>: hold the button (gray on the Sticky, green on the E1001 / E1002), speak, and release to stop; the relay transcribes it. Later, ask "Any messages?" and the AI reads them.</span>
       <div class="shots">
         <figure><a href="/images/chat-voice-large.png" class="zoom"><img src="/images/chat-voice.png" alt="Claude が書き起こした伝言を読んだ画面" loading="lazy"></a></figure>
       </div>
@@ -83,8 +83,8 @@
       <span class="en"><strong>Every morning</strong>: with your AI's scheduled tasks (such as Grok's Automations or Claude's scheduled tasks), it can draw the date and weather each morning.</span></li>
   </ul>
   <dialog id="zoom"><button type="button" class="close" aria-label="閉じる / Close">× 閉じる / Close</button><img alt=""></dialog>
-  <p>使える機種: reTerminal Sticky（480x800、4階調、タッチ）、reTerminal E1002（800x480、6色）。電池で動き、使われていないときは眠って15分ごとに起きるので、絵が出るまで最大15分ほどかかることがあります（ボタンを押せばすぐ起きます）。<br>
-    <span class="en">Devices: reTerminal Sticky (480x800, 4 grays, touch) and reTerminal E1002 (800x480, 6 colors). They run on battery and sleep when idle, waking every 15 minutes, so a drawing can take up to about 15 minutes to appear (press a button to wake it now).</span></p>
+  <p>使える機種: reTerminal Sticky（480x800、4階調、タッチ）、reTerminal E1001（800x480、4階調）、reTerminal E1002（800x480、6色）。電池で動き、使われていないときは眠って15分ごとに起きるので、絵が出るまで最大15分ほどかかることがあります（ボタンを押せばすぐ起きます）。<br>
+    <span class="en">Devices: reTerminal Sticky (480x800, 4 grays, touch), reTerminal E1001 (800x480, 4 grays) and reTerminal E1002 (800x480, 6 colors). They run on battery and sleep when idle, waking every 15 minutes, so a drawing can take up to about 15 minutes to appear (press a button to wake it now).</span></p>
   <pre>AI ─MCP─▶ relay（このサイト / this site）◀─Wi-Fi─ reTerminal</pre>
   <p class="note">このサイトは、AI とデバイスの間をつなぐ relay です。お試し用で、保証はなく、予告なく変更・停止することがあります。続けて使うなら、自分の relay を立てられます（<a href="#own-relay">4. 自分の relay サーバーを用意する</a>）。<br>
     <span class="en">This site is the relay between your AI and your device. It's a trial: no warranty, and it may change or stop without notice. To keep using it, run your own relay (see <a href="#own-relay">4. Run your own relay</a>).</span></p>
@@ -207,8 +207,8 @@
     <li>「Sticky に何か描いて」 <span class="en">"Draw something on my Sticky"</span></li>
     <li>「Sticky の伝言を読んで」 <span class="en">"Read the voice messages on my Sticky"</span></li>
   </ul>
-  <p class="note">伝言: ボタン（Sticky はグレー、E1002 はグリーン）を押し続けると「RECORDING」になり、話して離すと送られます（30秒まで、新しい5件を残します）。relay が文字に起こすので、AI に読んでもらえます。機械の書き起こしなので、誤りがあることがあります。<br>
-    <span class="en">Voice messages: hold the button (gray on the Sticky, green on the E1002) until it shows "RECORDING", speak, and release to send (up to 30 seconds; the newest 5 are kept). The relay transcribes them so your AI can read them. Machine transcripts can contain mistakes.</span></p>
+  <p class="note">伝言: ボタン（Sticky はグレー、E1001 / E1002 はグリーン）を押し続けると「RECORDING」になり、話して離すと送られます（30秒まで、新しい5件を残します）。relay が文字に起こすので、AI に読んでもらえます。機械の書き起こしなので、誤りがあることがあります。<br>
+    <span class="en">Voice messages: hold the button (gray on the Sticky, green on the E1001 / E1002) until it shows "RECORDING", speak, and release to send (up to 30 seconds; the newest 5 are kept). The relay transcribes them so your AI can read them. Machine transcripts can contain mistakes.</span></p>
   <p class="note">電池で動いている Sticky は、使われていないと Wi-Fi を切って眠り、15分ごとに起きます。眠っている間に頼んだ絵は、次に起きたときに描かれます（本体のボタンを押すとすぐ起きます）。画面をうっかりタップして消したときは、ステータス画面の「Show last image」で戻せます。<br>
     <span class="en">On battery the Sticky turns Wi-Fi off and sleeps when nobody uses it, waking every 15 minutes. A drawing asked for while it sleeps appears at its next wake (press a button to wake it now). If you tap a drawing away by mistake, press "Show last image" on the status screen.</span></p>
 

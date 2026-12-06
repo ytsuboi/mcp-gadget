@@ -2,8 +2,7 @@
 # firmware/ のビルドを、Web Flasher が書き込む形（relay/public/flasher/firmware/<ボード>/）に並べる。
 #   bootloader.bin、partition-table.bin、mcp-gadget.bin と、ESP Web Tools のマニフェスト（manifest.json）
 # ボードごとに、firmware/ で先にビルドしておく（firmware/README.md の「ボード」）:
-#   sticky: build/   e1002: build-e1002/
-# E1001 は実機で確かめていないので配らない（2026-12-03）
+#   sticky: build/   e1001: build-e1001/   e1002: build-e1002/
 # ビルドのないボードは飛ばす。relay をデプロイする前に実行する（bin は Git に入れない）
 set -eu
 cd "$(dirname "$0")/.."
@@ -12,7 +11,7 @@ OUT=public/flasher/firmware
 rm -rf "$OUT"
 mkdir -p "$OUT"
 found=0
-for pair in sticky:build e1002:build-e1002; do
+for pair in sticky:build e1001:build-e1001 e1002:build-e1002; do
   board=${pair%%:*}
   BUILD=../firmware/${pair#*:}
   if [ ! -f "$BUILD/flasher_args.json" ]; then
